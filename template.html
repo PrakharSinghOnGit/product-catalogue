@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Catalogue</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1c1c1a;--muted:#6b6b66;--line:#e6e5e0;--accent:#1f7a55;--accent-ink:#fff;--warn:#a15c00;--chip:#eef0ec}
+@media (prefers-color-scheme:dark){:root{--bg:#121311;--card:#1b1c1a;--ink:#ecece8;--muted:#9c9c95;--line:#2c2d2a;--accent:#4cc38a;--accent-ink:#0d1a12;--warn:#f0a94a;--chip:#252723}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1200px;margin:0 auto;padding:12px 16px}
+h1{font-size:20px;margin:4px 0 2px}
+.sub{color:var(--muted);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+input[type=search],select,input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+input[type=search]{flex:1 1 220px}
+input[type=number]{width:90px}
+label.tog{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.stats b{color:var(--ink)}
+.viewbtn{margin-left:auto}
+main .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgb(0 0 0/.08)}
+.card img,.ph{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;display:block}
+.ph{display:grid;place-items:center;color:#999;font-size:12px;background:var(--chip)}
+.cb{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nm{font-weight:600;font-size:14px;line-height:1.3}
+.meta{color:var(--muted);font-size:12px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:12px;margin-top:auto}
+.nums div{background:var(--chip);border-radius:8px;padding:5px 6px}
+.nums b{display:block;font-size:13px}
+.rps{font-size:12px;color:var(--accent);font-weight:600}
+.est{color:var(--warn);font-size:11px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{cursor:pointer;position:sticky;top:0;background:var(--chip);user-select:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.tablewrap{overflow:auto}
+dialog{border:none;border-radius:16px;padding:0;max-width:720px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+.dlg{display:grid;grid-template-columns:240px 1fr;gap:16px;padding:16px}
+@media (max-width:640px){.dlg{grid-template-columns:1fr}}
+.dlg img{width:100%;border-radius:12px;background:#fff}
+.dlg h2{margin:0 0 4px;font-size:18px}
+.dlg h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 4px}
+.dlg ul{margin:0;padding-left:18px}
+.close{position:absolute;right:10px;top:8px;border:none;background:var(--chip);color:var(--ink);border-radius:999px;width:32px;height:32px;font-size:18px;cursor:pointer}
+a{color:var(--accent)}
+.empty{text-align:center;color:var(--muted);padding:60px 0}
+footer{color:var(--muted);font-size:12px;padding:8px 0 32px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Product Catalogue <span class="sub">(unofficial, for personal reference)</span></h1>
+  <div class="sub" id="srcline"></div>
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search name, ingredient, benefit…" aria-label="Search">
+    <select id="sort" aria-label="Sort">
+      <option value="rps:asc">Best value: lowest ₹ per SP</option>
+      <option value="sp:desc">Highest SP</option>
+      <option value="dp:asc">DP: low → high</option>
+      <option value="dp:desc">DP: high → low</option>
+      <option value="mrp:asc">MRP: low → high</option>
+      <option value="margin:desc">Retail margin (MRP−DP): high → low</option>
+      <option value="name:asc">Name A → Z</option>
+    </select>
+    <label class="tog">Min SP <input type="number" id="minsp" min="0" step="0.5" value="0"></label>
+    <label class="tog"><input type="checkbox" id="hidemerch" checked> Hide apparel/merch</label>
+    <label class="tog"><input type="checkbox" id="onlyfull"> Only with full details</label>
+    <button class="chip viewbtn" id="view" aria-pressed="false">Table view</button>
+  </div>
+  <div class="chips" id="cats"></div>
+  <div class="stats" id="stats"></div>
+</div></header>
+<main class="wrap"><div id="out"></div>
+<footer>₹/SP = DP ÷ SP (lower = more SP for your money). MRP marked <span class="est">est.</span> is estimated from the category's median MRP/DP ratio because the product isn't on the public website. Website MRP includes GST; DP may have GST added at billing. Data: <span id="srcfoot"></span>. Prices change. Check the official app before buying.</footer>
+</main>
+<dialog id="dlg"></dialog>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const P=D.products;
+const inr=n=>n==null?'–':'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:n%1?2:0});
+const num=n=>n==null?'–':Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('srcline').textContent=`${P.length} products · updated ${D.generated}`;
+document.getElementById('srcfoot').textContent=D.sources.join('; ');
+const MERCH=new Set(['Apparels','Others']);
+const cats=[...new Set(P.map(p=>p.category))].sort();
+const sel=new Set();
+const catEl=document.getElementById('cats');
+cats.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=`${c} (${P.filter(p=>p.category===c).length})`;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{sel.has(c)?sel.delete(c):sel.add(c);b.setAttribute('aria-pressed',sel.has(c));render()};catEl.appendChild(b)});
+const $=id=>document.getElementById(id);
+let table=false;
+$('view').onclick=()=>{table=!table;$('view').setAttribute('aria-pressed',table);$('view').textContent=table?'Card view':'Table view';render()};
+['q','sort','minsp','hidemerch','onlyfull'].forEach(id=>$(id).addEventListener('input',render));
+const hay=p=>(p.name+' '+p.category+' '+p.ingredients+' '+p.benefits.join(' ')).toLowerCase();
+P.forEach(p=>p._h=hay(p));
+function filtered(){
+  const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),min=+$('minsp').value||0;
+  let r=P.filter(p=>(!sel.size||sel.has(p.category))&&(!$('hidemerch').checked||!MERCH.has(p.category))&&(!$('onlyfull').checked||!p.mrp_est)&&p.sp>=min&&q.every(w=>p._h.includes(w)));
+  const [k,dir]=$('sort').value.split(':');const m=dir==='asc'?1:-1;
+  r.sort((a,b)=>{const x=a[k],y=b[k];if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y):x-y)*m});
+  return r;
+}
+function render(){
+  const r=filtered(),out=$('out');
+  const withSp=r.filter(p=>p.sp>0);
+  const avg=withSp.length?withSp.reduce((s,p)=>s+p.dp,0)/withSp.reduce((s,p)=>s+p.sp,0):null;
+  $('stats').innerHTML=`<span>Showing <b>${r.length}</b></span><span>Weighted ₹/SP <b>${avg?num(avg.toFixed(1)):'–'}</b></span><span>Best ₹/SP <b>${withSp.length?num(Math.min(...withSp.map(p=>p.rps))):'–'}</b></span>`;
+  if(!r.length){out.innerHTML='<div class="empty">No products match. Try clearing filters.</div>';return}
+  if(table){
+    out.innerHTML=`<div class="tablewrap"><table><thead><tr><th data-k="name:asc">Product</th><th>Category</th><th>Size</th><th class="num" data-k="dp:asc">DP</th><th class="num" data-k="mrp:asc">MRP</th><th class="num" data-k="sp:desc">SP</th><th class="num" data-k="rps:asc">₹/SP</th><th class="num" data-k="margin:desc">Margin</th></tr></thead><tbody>${
+      r.map((p,i)=>`<tr data-i="${P.indexOf(p)}"><td>${esc(p.name)}</td><td>${esc(p.category)}</td><td>${esc(p.size)}</td><td class="num">${inr(p.dp)}</td><td class="num">${inr(p.mrp)}${p.mrp_est?' <span class="est">est.</span>':''}</td><td class="num">${num(p.sp)}</td><td class="num">${num(p.rps)}</td><td class="num">${inr(p.margin)}</td></tr>`).join('')}</tbody></table></div>`;
+    out.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{$('sort').value=th.dataset.k;render()});
+  } else {
+    out.innerHTML=`<div class="grid">${r.map(p=>`<article class="card" data-i="${P.indexOf(p)}" tabindex="0">${p.img?`<img loading="lazy" src="${esc(p.img)}" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=ph>no image</div>'">`:'<div class="ph">no image</div>'}
+      <div class="cb"><div class="nm">${esc(p.name)}</div><div class="meta">${esc(p.category)}${p.size?' · '+esc(p.size):''}</div>
+      ${p.rps?`<div class="rps">₹${num(p.rps)} per SP</div>`:''}
+      <div class="nums"><div>DP<b>${inr(p.dp)}</b></div><div>MRP${p.mrp_est?' <span class="est">est.</span>':''}<b>${inr(p.mrp)}</b></div><div>SP<b>${num(p.sp)}</b></div></div></div></article>`).join('')}</div>`;
+  }
+  out.querySelectorAll('[data-i]').forEach(el=>{el.onclick=()=>openP(P[+el.dataset.i]);el.onkeydown=e=>{if(e.key==='Enter')openP(P[+el.dataset.i])}});
+}
+function list(a){return a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="meta">Not available.</p>'}
+function openP(p){
+  const d=$('dlg');
+  d.innerHTML=`<button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button><div class="dlg">
+   <div>${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}">`:'<div class="ph">no image</div>'}</div>
+   <div><h2>${esc(p.name)}</h2><div class="meta">${esc(p.category)}${p.size?' · '+esc(p.size):''} · code ${esc(p.codes.join(', '))}</div>
+   <div class="nums" style="margin-top:10px"><div>DP<b>${inr(p.dp)}</b></div><div>MRP${p.mrp_est?' <span class="est">est.</span>':''}<b>${inr(p.mrp)}</b></div><div>SP<b>${num(p.sp)}</b></div><div>₹/SP<b>${num(p.rps)}</b></div><div>Margin<b>${inr(p.margin)}</b></div></div>
+   <h3>Benefits (as stated by the company)</h3>${list(p.benefits)}
+   <h3>How to use</h3>${list(p.howto)}
+   <h3>Ingredients</h3><p>${esc(p.ingredients)||'<span class="meta">Not available.</span>'}</p>
+   <p>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">Official page</a>`:''}${p.pdf?` · <a href="${esc(p.pdf)}" target="_blank" rel="noopener">Info PDF</a>`:''}</p>
+   <p class="meta">Source: ${esc(p.source)}. Benefit claims are the company's, not verified.</p></div></div>`;
+  d.showModal();
+}
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')e.target.close()});
+render();
+</script>
+</body>
+</html>
